@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light" data-color="indigo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HabitFlow Pro ✨</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f9fa;--bg2:#fff;--bg3:#f1f3f5;--bg4:#e9ecef;
+  --text:#1a1a2e;--text2:#495057;--text3:#868e96;
+  --border:#dee2e6;--border2:#ced4da;
+  --accent:#6366f1;--accent2:#818cf8;--accent3:#e0e7ff;
+  --green:#10b981;--amber:#f59e0b;--red:#ef4444;--purple:#8b5cf6;
+  --radius:10px;--radius2:6px;--shadow:0 1px 4px rgba(0,0,0,.08);
+  --fs:13px;
+}
+[data-theme="dark"]{
+  --bg:#0f1117;--bg2:#1a1d2e;--bg3:#252840;--bg4:#2d3154;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --border:#2d3154;--border2:#3d4270;--accent3:#312e81;
+}
+[data-color="rose"]{ --accent:#f43f5e;--accent2:#fb7185;--accent3:#ffe4e6; }
+[data-color="rose"][data-theme="dark"]{ --accent3:#4c0519; }
+[data-color="emerald"]{ --accent:#10b981;--accent2:#34d399;--accent3:#d1fae5; }
+[data-color="emerald"][data-theme="dark"]{ --accent3:#064e3b; }
+[data-color="amber"]{ --accent:#f59e0b;--accent2:#fbbf24;--accent3:#fef3c7; }
+[data-color="amber"][data-theme="dark"]{ --accent3:#451a03; }
+[data-color="violet"]{ --accent:#8b5cf6;--accent2:#a78bfa;--accent3:#ede9fe; }
+[data-color="violet"][data-theme="dark"]{ --accent3:#2e1065; }
+[data-color="cyan"]{ --accent:#06b6d4;--accent2:#22d3ee;--accent3:#cffafe; }
+[data-color="cyan"][data-theme="dark"]{ --accent3:#083344; }
+
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Sarabun,sans-serif;background:var(--bg);color:var(--text);font-size:var(--fs);line-height:1.5;min-height:100vh;transition:background .25s,color .25s}
+.app{display:grid;grid-template-columns:210px 1fr 230px;grid-template-rows:52px 1fr;min-height:100vh}
+.topbar{grid-column:1/-1;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:8px;z-index:20;position:sticky;top:0}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:10px 0;overflow-y:auto;display:flex;flex-direction:column}
+.main{background:var(--bg);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.right-panel{background:var(--bg2);border-left:1px solid var(--border);padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+.card-title{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+
+/* Buttons */
+.btn{cursor:pointer;border:none;outline:none;font-family:inherit;font-size:12px;border-radius:var(--radius2);padding:5px 11px;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent2)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}.btn-ghost:hover{background:var(--bg3)}
+.btn-sm{padding:3px 8px;font-size:11px}
+.btn-danger{background:transparent;color:var(--red);border:1px solid var(--border)}.btn-danger:hover{background:rgba(239,68,68,.1)}
+.icon-btn{padding:5px 7px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);cursor:pointer;font-size:12px;color:var(--text2);transition:all .15s}.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Sidebar */
+.side-section{padding:3px 10px;font-size:9px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:10px}
+.side-item{display:flex;align-items:center;gap:8px;padding:7px 12px;margin:1px 6px;border-radius:var(--radius2);cursor:pointer;transition:background .1s;font-size:12px;color:var(--text2)}
+.side-item:hover{background:var(--bg3);color:var(--text)}
+.side-item.active{background:var(--accent3);color:var(--accent);font-weight:600}
+.habit-pill{padding:5px 12px;margin:1px 6px;border-radius:var(--radius2);cursor:pointer;display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2)}
+.habit-pill:hover{background:var(--bg3)}
+
+/* Calendar */
+.cal-cell{width:26px;min-width:26px;height:20px;border-radius:3px;border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;background:var(--bg);font-size:8px}
+.cal-cell:hover:not(.future){transform:scale(1.15);border-color:var(--accent)}
+.cal-cell.done{border-color:transparent;color:rgba(255,255,255,.9)}
+.cal-cell.future{opacity:.3;cursor:default}
+.cal-cell.today{border-color:var(--accent)!important;border-width:2px}
+.cal-habit-name{width:115px;min-width:115px;font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px}
+
+/* Heatmap */
+.hmap-cell{width:13px;height:13px;border-radius:2px;cursor:pointer;transition:transform .1s}
+.hmap-cell:hover{transform:scale(1.3)}
+
+/* Progress */
+.prog-bar{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .4s}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.stat-box{background:var(--bg3);border-radius:var(--radius2);padding:8px;text-align:center;border:1px solid var(--border)}
+.stat-num{font-size:19px;font-weight:800;color:var(--accent)}
+.stat-lbl{font-size:9px;color:var(--text3);margin-top:1px;text-transform:uppercase;letter-spacing:.4px}
+
+/* Table */
+.htable{width:100%;border-collapse:collapse;font-size:11px}
+.htable th{text-align:left;padding:5px 6px;color:var(--text3);font-weight:700;border-bottom:1px solid var(--border);font-size:10px;text-transform:uppercase;letter-spacing:.4px}
+.htable td{padding:5px 6px;border-bottom:1px solid var(--border)}
+.htable tr:hover td{background:var(--bg3)}
+.perf-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;width:55px}
+.perf-fill{height:100%;border-radius:2px}
+
+/* Badges */
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:9px;font-weight:700;text-transform:uppercase}
+.badge-green{background:rgba(16,185,129,.15);color:var(--green)}
+.badge-amber{background:rgba(245,158,11,.15);color:var(--amber)}
+.badge-red{background:rgba(239,68,68,.15);color:var(--red)}
+.badge-accent{background:var(--accent3);color:var(--accent)}
+
+/* Mood */
+.mood-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mood-label{width:85px;font-size:11px;color:var(--text2)}
+.mood-slider{flex:1;accent-color:var(--accent);height:4px}
+.mood-val{width:18px;font-size:11px;font-weight:700;color:var(--accent);text-align:right}
+
+/* Streak & XP */
+.streak-badge{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700}
+.xp-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--purple));border-radius:2px;transition:width .6s}
+
+/* Achievement */
+.ach-card{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius2);border:1px solid var(--border);margin-bottom:5px;transition:all .15s}
+.ach-card.unlocked{border-color:var(--accent);background:var(--accent3)}
+.ach-card.locked{opacity:.45;filter:grayscale(1)}
+.ach-icon{font-size:20px;width:28px;text-align:center}
+.ach-info{flex:1}
+.ach-name{font-size:11px;font-weight:600}
+.ach-desc{font-size:10px;color:var(--text3)}
+
+/* Challenge */
+.challenge-card{border:2px solid var(--accent);border-radius:var(--radius);padding:10px;margin-bottom:8px;position:relative;overflow:hidden}
+.challenge-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--purple))}
+
+/* AI */
+.ai-bubble{background:var(--bg3);border:1px solid var(--accent);border-radius:var(--radius);padding:10px;font-size:12px;line-height:1.7;color:var(--text);margin-bottom:8px}
+.ai-thinking{display:flex;gap:4px;align-items:center;color:var(--text3);font-size:11px;padding:8px 0}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 1.4s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* Chat */
+.chat-wrap{height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px 0}
+.chat-msg{max-width:85%;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.6}
+.chat-user{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.chat-ai{background:var(--bg3);color:var(--text);align-self:flex-start;border:1px solid var(--border);border-bottom-left-radius:3px}
+.chat-input-row{display:flex;gap:6px;margin-top:8px}
+.chat-input{flex:1;padding:7px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;color:var(--text);font-size:12px;font-family:inherit;outline:none;transition:border .15s}
+.chat-input:focus{border-color:var(--accent)}
+
+/* Theme picker */
+.theme-dot{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .15s}
+.theme-dot:hover{transform:scale(1.2)}
+.theme-dot.active{border-color:var(--text);transform:scale(1.15)}
+
+/* Font ctrl */
+.font-ctrl{display:flex;align-items:center;gap:3px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:2px 7px}
+.font-btn{width:20px;height:20px;border-radius:50%;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:inherit}
+.font-btn:hover{background:var(--accent);color:#fff}
+.font-sz{font-size:10px;color:var(--text3);min-width:26px;text-align:center}
+
+/* Toggle */
+.toggle-wrap{display:flex;align-items:center;gap:5px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:3px 10px;cursor:pointer;font-size:11px;color:var(--text2);transition:all .15s;user-select:none}
+.toggle-wrap:hover{border-color:var(--accent)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal{background:var(--bg2);border-radius:14px;padding:20px;width:360px;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.form-row{margin-bottom:11px}
+.form-label{font-size:11px;color:var(--text2);margin-bottom:5px;display:block;font-weight:500}
+.form-input{width:100%;padding:8px 11px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius2);color:var(--text);font-size:12px;font-family:inherit;outline:none;transition:border .15s}
+.form-input:focus{border-color:var(--accent)}
+.emoji-grid{display:flex;flex-wrap:wrap;gap:4px;max-height:110px;overflow-y:auto;padding:4px 0}
+.emoji-opt{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:5px;cursor:pointer;font-size:17px;border:2px solid transparent;transition:all .1s}
+.emoji-opt:hover,.emoji-opt.sel{border-color:var(--accent);background:var(--accent3)}
+
+/* Notification toast */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:200;font-size:12px;display:flex;align-items:center;gap:8px;animation:slideUp .3s ease;max-width:300px}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.toast-icon{font-size:16px}
+
+/* Mobile nav */
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);z-index:50;padding:6px 0 8px}
+.mobile-nav-items{display:flex;justify-content:space-around}
+.mobile-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 12px;border-radius:8px;color:var(--text3);font-size:9px;transition:all .15s}
+.mobile-nav-item.active{color:var(--accent)}
+.mobile-nav-item span:first-child{font-size:20px}
+
+/* Social */
+.friend-card{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:var(--radius2);margin-bottom:6px}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;background:var(--bg3);border-radius:var(--radius2);padding:2px;margin-bottom:10px}
+.tab{flex:1;padding:5px 6px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;color:var(--text3);text-align:center;transition:all .15s}
+.tab.active{background:var(--bg2);color:var(--text);box-shadow:var(--shadow)}
+
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+@media(max-width:900px){
+  .app{grid-template-columns:180px 1fr;grid-template-rows:52px 1fr auto}
+  .right-panel{grid-column:1/-1;border-left:none;border-top:1px solid var(--border)}
+}
+@media(max-width:640px){
+  .app{grid-template-columns:1fr;grid-template-rows:52px 1fr}
+  .sidebar{display:none}.right-panel{display:none}
+  .mobile-nav{display:block}
+  .main{padding-bottom:70px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast-container"></div>
+
+<script>
+// ===== CONFIG =====
+const EMOJIS=['💪','🏃','📚','🧘','💧','🥗','😴','🎯','✍️','🎨','🎸','🧠','❤️','🌿','☀️','🏋️','🚴','🧹','💼','🎮','🦷','🛁','🧘','🍎','🫀'];
+const COLORS=['#6366f1','#10b981','#f59e0b','#ef4444','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316','#84cc16'];
+const THEMES=[{id:'indigo',color:'#6366f1'},{id:'rose',color:'#f43f5e'},{id:'emerald',color:'#10b981'},{id:'amber',color:'#f59e0b'},{id:'violet',color:'#8b5cf6'},{id:'cyan',color:'#06b6d4'}];
+const FS_SIZES=[11,12,13,14,15,16];
+const ACHIEVEMENTS=[
+  {id:'first',icon:'🌱',name:'เริ่มต้นแล้ว!',desc:'บันทึกนิสัยครั้งแรก',check:s=>Object.keys(s.logs).length>=1},
+  {id:'streak7',icon:'🔥',name:'ไฟไม่ดับ',desc:'Streak 7 วันติดต่อกัน',check:s=>getMaxStreak(s)>=7},
+  {id:'streak30',icon:'💎',name:'เพชรแห่งวินัย',desc:'Streak 30 วันติดต่อกัน',check:s=>getMaxStreak(s)>=30},
+  {id:'habits5',icon:'⭐',name:'นักสะสมนิสัย',desc:'มีนิสัย 5 อย่างขึ้นไป',check:s=>s.habits.length>=5},
+  {id:'perfect',icon:'🏆',name:'วันสมบูรณ์แบบ',desc:'ทำครบ 100% ใน 1 วัน',check:s=>hasPerfectDay(s)},
+  {id:'xp500',icon:'⚡',name:'นักพลังงาน',desc:'สะสม XP ถึง 500',check:s=>s.xp>=500},
+  {id:'xp1000',icon:'🚀',name:'ระดับมือโปร',desc:'สะสม XP ถึง 1000',check:s=>s.xp>=1000},
+  {id:'mood10',icon:'😄',name:'ใจดี',desc:'บันทึก Mood 10 วัน',check:s=>Object.keys(s.moodLogs).length>=10},
+];
+
+// ===== STATE =====
+const savedTheme=localStorage.getItem('hf-theme')||'light';
+const savedColor=localStorage.getItem('hf-color')||'indigo';
+const savedFsIdx=parseInt(localStorage.getItem('hf-fs')||'2');
+document.documentElement.setAttribute('data-theme',savedTheme);
+document.documentElement.setAttribute('data-color',savedColor);
+
+let state={
+  view:'tracker', subTab:'calendar',
+  month:new Date().getMonth(), year:new Date().getFullYear(),
+  today:new Date(), showModal:null,
+  theme:savedTheme, colorTheme:savedColor, fsIdx:savedFsIdx,
+  aiLoading:false, aiGoalInput:'', aiMsg:'',
+  aiCoachMsg:'', aiCoachLoading:false,
+  chatMessages:[{role:'ai',text:'สวัสดีครับ! ผมคือ AI Habit Coach ของคุณ 🤖 ถามอะไรได้เลยครับ เช่น "ทำไมฉันถึงล้มเหลวกลางสัปดาห์" หรือ "แนะนำเวลาทำนิสัยหน่อย"'}],
+  chatInput:'',
+  moodToday:{mood:7,motivation:7},
+  habits:[
+    {id:1,name:'Morning Run',icon:'🏃',color:'#10b981',target:25},
+    {id:2,name:'Read 30 min',icon:'📚',color:'#6366f1',target:30},
+    {id:3,name:'Drink Water',icon:'💧',color:'#3b82f6',target:30},
+    {id:4,name:'Meditate',icon:'🧘',color:'#8b5cf6',target:20},
+    {id:5,name:'Sleep 8hr',icon:'😴',color:'#f59e0b',target:28},
+  ],
+  logs:{}, moodLogs:{},
+  newHabit:{name:'',icon:'💪',target:30}, selEmoji:'💪', nextId:6,
+  xp:420, level:5,
+  friends:[
+    {name:'Alex',avatar:'🧑',xp:380,habits:4,streak:5,color:'#6366f1'},
+    {name:'Mia',avatar:'👩',xp:610,habits:6,streak:12,color:'#ec4899'},
+    {name:'Sam',avatar:'🧑‍🦱',xp:290,habits:3,streak:2,color:'#10b981'},
+  ],
+  challenges:[
+    {id:1,title:'7 วันไม่หยุด',desc:'ทำนิสัยอย่างน้อย 1 อย่างทุกวัน 7 วัน',reward:200,progress:5,goal:7,icon:'🔥'},
+    {id:2,title:'น้ำ 30 วัน',desc:'ดื่มน้ำครบทุกวันตลอดเดือน',reward:500,progress:18,goal:30,icon:'💧'},
+    {id:3,title:'เช้านี้วิ่ง',desc:'วิ่งตอนเช้า 10 วันติดต่อกัน',reward:300,progress:3,goal:10,icon:'🏃'},
+  ],
+  notifications:[],
+  reminderTime:'07:00',
+};
+
+document.documentElement.style.setProperty('--fs', FS_SIZES[state.fsIdx]+'px');
+
+// Sample data
+(function(){
+  const now=new Date(),m=now.getMonth(),y=now.getFullYear(),todayD=now.getDate();
+  state.habits.forEach(h=>{for(let d=1;d<todayD;d++)if(Math.random()>0.28)state.logs[`${h.id}_${y}_${m}_${d}`]=true;});
+  for(let d=1;d<todayD;d++)state.moodLogs[`${y}_${m}_${d}`]={mood:Math.floor(Math.random()*5)+5,motivation:Math.floor(Math.random()*5)+4};
+})();
+
+// ===== HELPERS =====
+function getDaysInMonth(y,m){return new Date(y,m+1,0).getDate()}
+function isLogged(hid,d,m,y){m=m??state.month;y=y??state.year;return !!state.logs[`${hid}_${y}_${m}_${d}`]}
+function toggleLog(hid,d){
+  const k=`${hid}_${state.year}_${state.month}_${d}`;
+  if(state.logs[k]){delete state.logs[k];state.xp=Math.max(0,state.xp-10);}
+  else{state.logs[k]=true;state.xp+=10;if(state.xp>=state.level*200)state.level++;checkAchievements();}
+  render();
+}
+function getDayProgress(d){
+  if(!state.habits.length)return 0;
+  return Math.round(state.habits.filter(h=>isLogged(h.id,d)).length/state.habits.length*100);
+}
+function getHabitStats(h){
+  const days=getDaysInMonth(state.year,state.month);let done=0;
+  for(let d=1;d<=days;d++)if(isLogged(h.id,d))done++;
+  return{done,remaining:Math.max(0,h.target-done),pct:Math.round(done/h.target*100)};
+}
+function getTotalStats(){
+  const totalGoal=state.habits.reduce((a,h)=>a+h.target,0);let totalDone=0;
+  state.habits.forEach(h=>{const days=getDaysInMonth(state.year,state.month);for(let d=1;d<=days;d++)if(isLogged(h.id,d))totalDone++;});
+  return{totalGoal,totalDone,remaining:Math.max(0,totalGoal-totalDone),pct:totalGoal?Math.round(totalDone/totalGoal*100):0};
+}
+function getStreak(hid){
+  let streak=0,d=state.today.getDate(),m=state.today.getMonth(),y=state.today.getFullYear();
+  while(true){if(d<1){m--;if(m<0){m=11;y--;}d=getDaysInMonth(y,m);}if(!state.logs[`${hid}_${y}_${m}_${d}`])break;streak++;d--;}
+  return streak;
+}
+function getMaxStreak(s){return s.habits.reduce((max,h)=>Math.max(max,getStreak(h.id)),0);}
+function hasPerfectDay(s){
+  const days=getDaysInMonth(s.year,s.month);
+  for(let d=1;d<=Math.min(days,s.today.getDate());d++){
+    if(s.habits.every(h=>s.logs[`${h.id}_${s.year}_${s.month}_${d}`]))return true;
+  }return false;
+}
+function getSortedHabits(){return [...state.habits].sort((a,b)=>getHabitStats(b).pct-getHabitStats(a).pct)}
+function getMonthName(m){return['January','February','March','April','May','June','July','August','September','October','November','December'][m]}
+function getDayName(i){return['S','M','T','W','T','F','S'][i]}
+function getBadge(pct){
+  if(pct>=80)return'<span class="badge badge-green">Top</span>';
+  if(pct>=50)return'<span class="badge badge-amber">Mid</span>';
+  return'<span class="badge badge-red">Low</span>';
+}
+function heatmapColor(pct,dark){
+  if(pct===0)return dark?'#2d3154':'#e9ecef';
+  if(pct<40)return dark?'#1e3a5f':'#bfdbfe';
+  if(pct<70)return dark?'#1e4d91':'#60a5fa';
+  if(pct<90)return dark?'#1d4ed8':'#3b82f6';
+  return dark?'#6366f1':'#4f46e5';
+}
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(a=>{
+    if(a.check(state)&&!state[`ach_${a.id}`]){
+      state[`ach_${a.id}`]=true;
+      showToast(`🏆 Achievement Unlocked: ${a.name}`,'var(--amber)');
+    }
+  });
+}
+function showToast(msg,color='var(--accent)'){
+  const id='t'+Date.now();
+  const el=document.createElement('div');
+  el.className='toast';el.id=id;
+  el.style.borderLeftColor=color;el.style.borderLeftWidth='3px';
+  el.innerHTML=`<span class="toast-icon">✨</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>{const t=document.getElementById(id);if(t)t.remove();},3000);
+}
+function exportCSV(){
+  const rows=[['Date','Habit','Completed']];
+  const days=getDaysInMonth(state.year,state.month);
+  state.habits.forEach(h=>{
+    for(let d=1;d<=days;d++){
+      rows.push([`${state.year}-${String(state.month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,h.name,isLogged(h.id,d)?'Yes':'No']);
+    }
+  });
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=`habitflow_${getMonthName(state.month)}_${state.year}.csv`;a.click();
+  showToast('ส่งออก CSV สำเร็จ! 📊');
+}
+function scheduleReminder(){
+  if(!('Notification' in window)){showToast('เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน');return;}
+  Notification.requestPermission().then(p=>{
+    if(p==='granted'){showToast(`ตั้งการแจ้งเตือนเวลา ${state.reminderTime} แล้ว! ⏰`);}
+    else showToast('ไม่ได้รับอนุญาตแจ้งเตือน');
+  });
+}
+
+// ===== CHARTS =====
+let charts={};
+function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+const dk=()=>state.theme==='dark';
+const gc=(a)=>dk()?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a})`;
+
+function drawAll(){requestAnimationFrame(()=>{
+  drawWeekly();drawDaily();drawDonut();drawMood();drawRadar();
+});}
+
+function drawWeekly(){
+  dc('weekly');const el=document.getElementById('weeklyChart');if(!el)return;
+  const today=state.today.getDate(),start=Math.max(1,today-6);
+  const data=[],labels=[];
+  for(let d=start;d<=today;d++){labels.push(d);data.push({d,p:getDayProgress(d)});}
+  charts['weekly']=new Chart(el,{type:'bar',data:{labels,datasets:[{data:data.map(x=>x.p),backgroundColor:data.map(x=>x.p>=80?'rgba(16,185,129,.85)':x.p>=50?'rgba(var(--accent-rgb,99,102,241),.85)':'rgba(245,158,11,.85)'),borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'%'}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%',color:gc(.4),font:{size:9}},grid:{color:gc(.05)}},x:{ticks:{color:gc(.4),font:{size:9}},grid:{display:false}}}}});
+}
+function drawDaily(){
+  dc('daily');const el=document.getElementById('dailyChart');if(!el)return;
+  const days=getDaysInMonth(state.year,state.month),today=state.today.getDate();
+  const arr=[],labels=[];
+  for(let d=1;d<=Math.min(days,today);d++){arr.push(getDayProgress(d));labels.push(d);}
+  charts['daily']=new Chart(el,{type:'line',data:{labels,datasets:[{data:arr,borderColor:'#6366f1',backgroundColor:'rgba(99,102,241,.08)',fill:true,tension:.4,pointRadius:2,pointBackgroundColor:'#6366f1',borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%',color:gc(.4),font:{size:9}},grid:{color:gc(.05)}},x:{ticks:{color:gc(.4),font:{size:9},maxTicksLimit:8},grid:{display:false}}}}});
+}
+function drawDonut(){
+  dc('donut');const el=document.getElementById('donutChart');if(!el)return;
+  const{totalDone,remaining}=getTotalStats();
+  charts['donut']=new Chart(el,{type:'doughnut',data:{labels:['Done','Left'],datasets:[{data:[totalDone||0,remaining||1],backgroundColor:['#10b981',dk()?'rgba(255,255,255,.08)':'rgba(0,0,0,.06)'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'74%',plugins:{legend:{display:false}}}});
+}
+function drawMood(){
+  dc('mood');const el=document.getElementById('moodChart');if(!el)return;
+  const today=state.today.getDate(),labels=[],moods=[],motivs=[];
+  for(let d=Math.max(1,today-13);d<=today;d++){const l=state.moodLogs[`${state.year}_${state.month}_${d}`];labels.push(d);moods.push(l?l.mood:null);motivs.push(l?l.motivation:null);}
+  charts['mood']=new Chart(el,{type:'line',data:{labels,datasets:[{label:'Mood',data:moods,borderColor:'#6366f1',tension:.4,pointRadius:4,borderWidth:2,pointBackgroundColor:'#6366f1',spanGaps:false,backgroundColor:'transparent'},{label:'Motivation',data:motivs,borderColor:'#10b981',tension:.4,pointRadius:4,borderWidth:2,borderDash:[5,3],pointBackgroundColor:'#10b981',spanGaps:false,backgroundColor:'transparent'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:1,max:10,ticks:{stepSize:3,color:gc(.4),font:{size:9}},grid:{color:gc(.05)}},x:{ticks:{color:gc(.4),font:{size:9}},grid:{display:false}}}}});
+}
+function drawRadar(){
+  dc('radar');const el=document.getElementById('radarChart');if(!el)return;
+  const habits=state.habits.slice(0,6);
+  if(habits.length<2)return;
+  charts['radar']=new Chart(el,{type:'radar',data:{labels:habits.map(h=>h.icon+' '+h.name.slice(0,8)),datasets:[{label:'Completion %',data:habits.map(h=>getHabitStats(h).pct),backgroundColor:'rgba(99,102,241,.15)',borderColor:'#6366f1',borderWidth:2,pointBackgroundColor:'#6366f1',pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{min:0,max:100,ticks:{display:false},grid:{color:gc(.08)},angleLines:{color:gc(.08)},pointLabels:{color:gc(.5),font:{size:9}}}}}});
+}
+
+// ===== AI =====
+async function callAI(prompt){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,messages:[{role:'user',content:prompt}]})});
+  const d=await r.json();return d.content?.[0]?.text||'ไม่ได้รับการตอบกลับ';
+}
+function buildSummary(){
+  const sorted=getSortedHabits();
+  const weekData=[];const today=state.today.getDate();
+  for(let d=Math.max(1,today-6);d<=today;d++)weekData.push(`วันที่ ${d}: ${getDayProgress(d)}%`);
+  return `เดือน: ${getMonthName(state.month)} ${state.year}\nนิสัย:\n${sorted.map(h=>{const s=getHabitStats(h);return`${h.icon} ${h.name}: ${s.done}/${h.target} วัน (${s.pct}%), streak: ${getStreak(h.id)} วัน`;}).join('\n')}\nความคืบหน้า 7 วัน: ${weekData.join(', ')}\nXP: ${state.xp} | ระดับ: ${state.level}`;
+}
+
+async function runCoach(type){
+  if(state.aiCoachLoading)return;
+  state.aiCoachLoading=true;state.aiCoachMsg='';render();
+  const prompts={
+    analyze:`คุณเป็น AI Habit Coach ผู้เชี่ยวชาญ วิเคราะห์ข้อมูลนิสัยนี้และให้คำแนะนำ 4 ข้อ เป็นภาษาไทย แบบกระชับและสร้างแรงบันดาลใจ ใช้ bullet points:\n\n${buildSummary()}`,
+    feedback:`คุณเป็น AI Wellness Coach วิเคราะห์สัญญาณอันตราย เช่น burnout หรือ overload จากข้อมูลนี้ ตอบเป็นภาษาไทย กระชับ 3 ข้อ:\n\n${buildSummary()}`,
+    predict:`คุณเป็น AI Analyst ทำนายโอกาส (%) ที่จะทำนิสัยแต่ละอย่างสำเร็จตามเป้าหมายเดือนนี้ เหลืออีก ${getDaysInMonth(state.year,state.month)-state.today.getDate()} วัน ตอบเป็นภาษาไทย:\n\n${buildSummary()}`,
+    timing:`คุณเป็น AI Habit Expert แนะนำเวลาที่ดีที่สุดในการทำนิสัยแต่ละอย่าง พร้อมเหตุผลทางวิทยาศาสตร์ ตอบเป็นภาษาไทย:\n\n${buildSummary()}`,
+    weekly:`คุณเป็น AI Planner สร้างตารางนิสัยรายสัปดาห์ที่สมดุลสำหรับผู้ใช้ วันจันทร์-อาทิตย์ ตอบเป็นภาษาไทย:\n\n${buildSummary()}`
+  };
+  try{state.aiCoachMsg=await callAI(prompts[type]||prompts.analyze);}
+  catch{state.aiCoachMsg='❌ ไม่สามารถเชื่อมต่อ AI ได้ กรุณาลองใหม่';}
+  state.aiCoachLoading=false;render();drawAll();
+}
+
+async function runGenerator(){
+  const goal=state.aiGoalInput.trim();if(!goal||state.aiLoading)return;
+  state.aiLoading=true;state.aiMsg='';render();
+  try{
+    const msg=await callAI(`เป้าหมาย: "${goal}". สร้างนิสัย 5 อย่างที่เหมาะสม ตอบเป็น JSON array เท่านั้น: [{"name":"...","icon":"...","target":N}] โดย icon คือ emoji เดียว และ target คือจำนวนวันต่อเดือน`);
+    const habits=JSON.parse(msg.replace(/```json?|```/g,'').trim());
+    habits.slice(0,5).forEach(h=>{state.habits.push({id:state.nextId++,name:h.name.slice(0,28),icon:h.icon||'🎯',color:COLORS[state.nextId%COLORS.length],target:Math.min(31,Math.max(1,h.target||20))});});
+    state.aiMsg=`✅ เพิ่ม ${Math.min(habits.length,5)} นิสัยสำหรับ "${goal}" สำเร็จ!`;
+    showToast('เพิ่มนิสัยใหม่จาก AI แล้ว! 🎯');
+  }catch{state.aiMsg='❌ ไม่สามารถสร้างได้ ลองพิมพ์เป้าหมายใหม่';}
+  state.aiLoading=false;render();drawAll();
+}
+
+async function sendChat(){
+  const msg=state.chatInput.trim();if(!msg||state.aiLoading)return;
+  state.chatMessages.push({role:'user',text:msg});state.chatInput='';state.aiLoading=true;render();
+  try{
+    const context=buildSummary();
+    const history=state.chatMessages.slice(-6).map(m=>m.role==='user'?`User: ${m.text}`:`Assistant: ${m.text}`).join('\n');
+    const reply=await callAI(`คุณเป็น AI Habit Coach ที่เป็นมิตรและพูดภาษาไทย ตอบกระชับ ใช้ข้อมูลนิสัยของผู้ใช้:\n${context}\n\nประวัติการสนทนา:\n${history}\n\nUser: ${msg}`);
+    state.chatMessages.push({role:'ai',text:reply});
+  }catch{state.chatMessages.push({role:'ai',text:'ขอโทษครับ เกิดข้อผิดพลาด กรุณาลองใหม่'});}
+  state.aiLoading=false;render();drawAll();
+  setTimeout(()=>{const c=document.getElementById('chatWrap');if(c)c.scrollTop=c.scrollHeight;},50);
+}
+
+// ===== RENDER =====
+function render(){
+  const{habits,month,year,today}=state;
+  const days=getDaysInMonth(year,month),todayD=today.getDate();
+  const ts=getTotalStats(),sorted=getSortedHabits();
+  const xpPct=Math.round((state.xp%(state.level*200))/(state.level*200)*100);
+  const isDark=state.theme==='dark';
+
+  document.getElementById('app').innerHTML=`
+  <div class="app">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <span style="font-size:20px">✨</span>
+      <span style="font-weight:800;font-size:15px;color:var(--accent)">HabitFlow</span>
+      <span style="color:var(--text3);font-size:10px">Pro</span>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+        <div class="streak-badge">🔥 ${getStreak(habits[0]?.id||0)}d</div>
+        <div style="display:flex;align-items:center;gap:5px">
+          <span style="font-size:10px;color:var(--text3)">Lv.${state.level}</span>
+          <div style="width:60px"><div class="xp-bar"><div class="xp-fill" style="width:${xpPct}%"></div></div></div>
+          <span style="font-size:10px;color:var(--accent);font-weight:700">${state.xp}xp</span>
+        </div>
+        <!-- Color themes -->
+        <div style="display:flex;align-items:center;gap:3px">
+          ${THEMES.map(t=>`<div class="theme-dot ${state.colorTheme===t.id?'active':''}" style="background:${t.color}" onclick="setColor('${t.id}')" title="${t.id}"></div>`).join('')}
+        </div>
+        <!-- Font ctrl -->
+        <div class="font-ctrl">
+          <button class="font-btn" onclick="changeFs(-1)">A-</button>
+          <span class="font-sz">${FS_SIZES[state.fsIdx]}</span>
+          <button class="font-btn" onclick="changeFs(1)">A+</button>
+        </div>
+        <!-- Dark mode -->
+        <div class="toggle-wrap" onclick="toggleTheme()">
+          <span>${isDark?'☀️':'🌙'}</span>
+          <span>${isDark?'Light':'Dark'}</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="exportCSV()">📥 CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal()">+ นิสัย</button>
+        <button class="icon-btn" onclick="prevMonth()">‹</button>
+        <button class="icon-btn" onclick="nextMonth()">›</button>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="side-section">เมนู</div>
+      ${[['tracker','📅','Tracker'],['analytics','📊','Analytics'],['ai','🤖','AI Coach'],['social','🤝','Social'],['challenges','🏆','Challenges'],['settings','⚙️','Settings']].map(([v,i,n])=>`
+        <div class="side-item ${state.view===v?'active':''}" onclick="setView('${v}')">
+          <span style="font-size:14px">${i}</span><span>${n}</span>
+        </div>`).join('')}
+      <div class="side-section" style="margin-top:10px">นิสัยของฉัน</div>
+      ${habits.map(h=>{const s=getHabitStats(h);return`
+        <div class="habit-pill">
+          <span style="width:7px;height:7px;border-radius:50%;background:${h.color};flex-shrink:0;display:inline-block"></span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">${h.icon} ${h.name}</span>
+          <span style="font-size:10px;color:var(--text3)">${s.pct}%</span>
+        </div>`;}).join('')}
+      <div style="flex:1"></div>
+      <div style="padding:10px 12px;border-top:1px solid var(--border)">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:4px">Overall ${getMonthName(month)}</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${ts.pct}%;background:var(--accent)"></div></div>
+        <div style="font-size:12px;font-weight:800;color:var(--accent);margin-top:4px">${ts.pct}%</div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      ${state.view==='tracker'?renderTracker(days,todayD):''}
+      ${state.view==='analytics'?renderAnalytics():''}
+      ${state.view==='ai'?renderAI():''}
+      ${state.view==='social'?renderSocial():''}
+      ${state.view==='challenges'?renderChallenges():''}
+      ${state.view==='settings'?renderSettings():''}
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div>
+        <div class="card-title">เดือนนี้</div>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-num">${ts.totalGoal}</div><div class="stat-lbl">เป้าหมาย</div></div>
+          <div class="stat-box"><div class="stat-num" style="color:var(--green)">${ts.totalDone}</div><div class="stat-lbl">สำเร็จ</div></div>
+          <div class="stat-box"><div class="stat-num" style="color:var(--amber)">${ts.remaining}</div><div class="stat-lbl">เหลือ</div></div>
+          <div class="stat-box"><div class="stat-num">${ts.pct}%</div><div class="stat-lbl">อัตรา</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="card-title">ภาพรวม</div>
+        <div style="position:relative;height:110px"><canvas id="donutChart" role="img" aria-label="completion donut"></canvas></div>
+        <div style="display:flex;justify-content:center;gap:10px;margin-top:5px;font-size:10px;color:var(--text3)">
+          <span>🟢 Done ${ts.totalDone}</span><span>⬜ Left ${ts.remaining}</span>
+        </div>
+      </div>
+      <div>
+        <div class="card-title">🏅 Top 5</div>
+        ${sorted.slice(0,5).map((h,i)=>{const s=getHabitStats(h);return`
+          <div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:10px;font-weight:700;color:var(--text3);width:14px">${i+1}</span>
+            <span style="font-size:13px">${h.icon}</span>
+            <span style="flex:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h.name}</span>
+            <span style="font-size:11px;font-weight:700;color:var(--accent)">${s.pct}%</span>
+          </div>`;}).join('')}
+      </div>
+      <div>
+        <div class="card-title">😊 วันนี้</div>
+        <div class="mood-row"><span class="mood-label">Mood</span><input type="range" class="mood-slider" min="1" max="10" value="${state.moodToday.mood}" oninput="updateMood('mood',this.value)"><span class="mood-val" id="moodV">${state.moodToday.mood}</span></div>
+        <div class="mood-row"><span class="mood-label">แรงจูงใจ</span><input type="range" class="mood-slider" min="1" max="10" value="${state.moodToday.motivation}" oninput="updateMood('motivation',this.value)"><span class="mood-val" id="motivV">${state.moodToday.motivation}</span></div>
+        <button class="btn btn-ghost btn-sm" onclick="saveMood()" style="width:100%;margin-top:4px">💾 บันทึก</button>
+      </div>
+      <!-- Achievements mini -->
+      <div>
+        <div class="card-title">🏆 Achievements</div>
+        ${ACHIEVEMENTS.slice(0,4).map(a=>{const unlocked=a.check(state);return`
+          <div class="ach-card ${unlocked?'unlocked':'locked'}">
+            <span class="ach-icon">${a.icon}</span>
+            <div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div></div>
+            ${unlocked?'<span style="color:var(--amber);font-size:12px">✓</span>':''}
+          </div>`;}).join('')}
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE NAV -->
+  <div class="mobile-nav">
+    <div class="mobile-nav-items">
+      ${[['tracker','📅','Tracker'],['analytics','📊','Stats'],['ai','🤖','AI'],['challenges','🏆','Challenge'],['settings','⚙️','Settings']].map(([v,i,n])=>`
+        <div class="mobile-nav-item ${state.view===v?'active':''}" onclick="setView('${v}')">
+          <span>${i}</span><span>${n}</span>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  ${state.showModal==='add'?renderModal():''}`;
+  drawAll();
+}
+
+function renderTracker(days,todayD){
+  const isDark=state.theme==='dark';
+  return`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="card"><div class="card-title">📈 รายวัน</div><div style="position:relative;height:90px"><canvas id="dailyChart" role="img" aria-label="daily"></canvas></div></div>
+    <div class="card"><div class="card-title">📊 7 วันล่าสุด</div><div style="position:relative;height:90px"><canvas id="weeklyChart" role="img" aria-label="weekly"></canvas></div></div>
+  </div>
+
+  <!-- Heatmap -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div class="card-title" style="margin-bottom:0">🗓 ${getMonthName(state.month)} ${state.year}</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <div class="tabs" style="margin-bottom:0">
+          <div class="tab ${state.subTab==='calendar'?'active':''}" onclick="setSubTab('calendar')">ปฏิทิน</div>
+          <div class="tab ${state.subTab==='heatmap'?'active':''}" onclick="setSubTab('heatmap')">Heatmap</div>
+        </div>
+      </div>
+    </div>
+    ${state.subTab==='calendar'?renderCalendar(days,todayD):renderHeatmap(days,todayD,isDark)}
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="card-title">📋 ตารางวิเคราะห์</div>
+    <div style="overflow-x:auto">
+    <table class="htable">
+      <thead><tr><th>นิสัย</th><th>เป้า</th><th>สำเร็จ</th><th>เหลือ</th><th>Progress</th><th>สถานะ</th><th>Streak</th><th></th></tr></thead>
+      <tbody>
+        ${getSortedHabits().map(h=>{const s=getHabitStats(h);const sk=getStreak(h.id);return`
+          <tr>
+            <td><span style="font-size:13px">${h.icon}</span> <span style="font-weight:500">${h.name}</span></td>
+            <td>${h.target}</td>
+            <td style="color:var(--green);font-weight:700">${s.done}</td>
+            <td style="color:var(--amber)">${s.remaining}</td>
+            <td><div style="display:flex;align-items:center;gap:5px"><div class="perf-bar"><div class="perf-fill" style="width:${Math.min(100,s.pct)}%;background:${s.pct>=80?'var(--green)':s.pct>=50?'var(--accent)':'var(--amber)'}"></div></div><span style="font-size:10px">${s.pct}%</span></div></td>
+            <td>${getBadge(s.pct)}</td>
+            <td>${sk>0?`<span class="streak-badge" style="font-size:10px;padding:1px 6px">🔥${sk}</span>`:'-'}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="deleteHabit(${h.id})">🗑</button></td>
+          </tr>`;}).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- Mood chart -->
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <div class="card-title" style="margin-bottom:0">😊 Mood & Motivation</div>
+      <span style="font-size:10px;color:var(--text3)">— Mood &nbsp; ·· Motivation</span>
+    </div>
+    <div style="position:relative;height:110px"><canvas id="moodChart" role="img" aria-label="mood"></canvas></div>
+  </div>`;
+}
+
+function renderCalendar(days,todayD){
+  return`<div style="overflow-x:auto"><div style="min-width:520px">
+    <div style="display:flex;margin-bottom:3px">
+      <div style="width:115px"></div>
+      ${Array.from({length:days},(_,i)=>i+1).map(d=>`
+        <div style="width:26px;min-width:26px;text-align:center;font-size:9px;color:${d===todayD&&state.month===state.today.getMonth()&&state.year===state.today.getFullYear()?'var(--accent)':'var(--text3)'};font-weight:${d===todayD?800:400}">
+          <div>${d}</div><div style="font-size:8px">${getDayName(new Date(state.year,state.month,d).getDay())}</div>
+        </div>`).join('')}
+    </div>
+    ${state.habits.map(h=>`
+      <div style="display:flex;align-items:center;gap:2px;margin-bottom:2px">
+        <div class="cal-habit-name" title="${h.name}">${h.icon} ${h.name}</div>
+        ${Array.from({length:days},(_,i)=>i+1).map(d=>{
+          const done=isLogged(h.id,d);
+          const isFuture=d>todayD&&state.month===state.today.getMonth()&&state.year===state.today.getFullYear();
+          const isToday=d===todayD&&state.month===state.today.getMonth()&&state.year===state.today.getFullYear();
+          return`<div class="cal-cell${done?' done':''}${isFuture?' future':''}${isToday?' today':''}"
+            style="${done?`background:${h.color};border-color:${h.color};`:''}${isToday?`box-shadow:0 0 0 1px var(--accent);`:''}"
+            ${!isFuture?`onclick="toggleLog(${h.id},${d})"`:''}>
+            ${done?'✓':''}
+          </div>`;}).join('')}
+      </div>`).join('')}
+  </div></div>`;
+}
+
+function renderHeatmap(days,todayD,isDark){
+  return`<div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:8px">สีเข้ม = ทำนิสัยได้มากกว่า | คลิกวันเพื่อดูรายละเอียด</div>
+    <div style="display:flex;flex-wrap:wrap;gap:3px">
+      ${Array.from({length:days},(_,i)=>i+1).map(d=>{
+        const pct=getDayProgress(d);
+        const isFuture=d>todayD&&state.month===state.today.getMonth()&&state.year===state.today.getFullYear();
+        const isToday=d===todayD&&state.month===state.today.getMonth()&&state.year===state.today.getFullYear();
+        const color=isFuture?(isDark?'#1a1d2e':'#f1f3f5'):heatmapColor(pct,isDark);
+        return`<div class="hmap-cell" style="background:${color};${isToday?'outline:2px solid var(--accent);':''}" title="วันที่ ${d}: ${isFuture?'-':pct+'%'}"></div>`;
+      }).join('')}
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10px;color:var(--text3)">
+      <span>น้อย</span>
+      ${['#e9ecef','#bfdbfe','#60a5fa','#3b82f6','#4f46e5'].map(c=>`<div style="width:12px;height:12px;border-radius:2px;background:${c}"></div>`).join('')}
+      <span>มาก</span>
+    </div>
+  </div>`;
+}
+
+function renderAnalytics(){
+  return`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="card"><div class="card-title">📈 รายวัน</div><div style="position:relative;height:130px"><canvas id="dailyChart" role="img" aria-label="daily"></canvas></div></div>
+    <div class="card"><div class="card-title">📊 รายสัปดาห์</div><div style="position:relative;height:130px"><canvas id="weeklyChart" role="img" aria-label="weekly"></canvas></div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="card"><div class="card-title">🕸 Radar Chart</div><div style="position:relative;height:180px"><canvas id="radarChart" role="img" aria-label="radar"></canvas></div></div>
+    <div class="card">
+      <div class="card-title">🏅 Top 10 Ranking</div>
+      ${getSortedHabits().slice(0,10).map((h,i)=>{const s=getHabitStats(h);const sk=getStreak(h.id);return`
+        <div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:10px;font-weight:800;color:var(--text3);width:14px">${i+1}</span>
+          <span style="font-size:14px">${h.icon}</span>
+          <span style="flex:1;font-size:11px">${h.name}</span>
+          <div style="width:70px"><div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100,s.pct)}%;background:${h.color}"></div></div></div>
+          <span style="font-size:11px;font-weight:700;color:var(--accent);width:32px;text-align:right">${s.pct}%</span>
+          ${sk>0?`<span class="streak-badge" style="font-size:10px;padding:1px 5px">🔥${sk}</span>`:''}
+          ${getBadge(s.pct)}
+        </div>`;}).join('')}
+    </div>
+  </div>
+  <div class="card"><div class="card-title">😊 Mood History</div><div style="position:relative;height:130px"><canvas id="moodChart" role="img" aria-label="mood"></canvas></div></div>
+  <div class="card">
+    <div class="card-title">🏆 All Achievements</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      ${ACHIEVEMENTS.map(a=>{const unlocked=a.check(state);return`
+        <div class="ach-card ${unlocked?'unlocked':'locked'}">
+          <span class="ach-icon">${a.icon}</span>
+          <div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div></div>
+        </div>`;}).join('')}
+    </div>
+  </div>`;
+}
+
+function renderAI(){
+  return`
+  <div class="card">
+    <div class="card-title">🤖 AI Habit Coach (ภาษาไทย)</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+      <button class="btn btn-primary btn-sm" onclick="runCoach('analyze')">📊 วิเคราะห์</button>
+      <button class="btn btn-ghost btn-sm" onclick="runCoach('feedback')">⚠️ Feedback</button>
+      <button class="btn btn-ghost btn-sm" onclick="runCoach('predict')">🔮 ทำนาย</button>
+      <button class="btn btn-ghost btn-sm" onclick="runCoach('timing')">⏰ เวลาที่ดี</button>
+      <button class="btn btn-ghost btn-sm" onclick="runCoach('weekly')">📅 แผนสัปดาห์</button>
+    </div>
+    ${state.aiCoachLoading?`<div class="ai-thinking"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span style="margin-left:8px">AI กำลังวิเคราะห์...</span></div>`:''}
+    ${state.aiCoachMsg?`<div class="ai-bubble">${state.aiCoachMsg.replace(/\n/g,'<br>').replace(/•/g,'·')}</div>`:''}
+    ${!state.aiCoachLoading&&!state.aiCoachMsg?`<p style="color:var(--text3);font-size:12px">กดปุ่มด้านบนเพื่อรับคำแนะนำจาก AI เป็นภาษาไทย 🇹🇭</p>`:''}
+  </div>
+
+  <div class="card">
+    <div class="card-title">✨ AI สร้างนิสัยอัตโนมัติ</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:8px">บอกเป้าหมาย แล้ว AI จะสร้างแผนนิสัย 5 อย่างให้</div>
+    <div style="display:flex;gap:7px">
+      <input type="text" class="form-input" placeholder="เช่น ลดน้ำหนัก, เพิ่มสมาธิ, เรียน coding..." value="${state.aiGoalInput}" oninput="state.aiGoalInput=this.value" onkeydown="if(event.key==='Enter')runGenerator()" style="flex:1">
+      <button class="btn btn-primary" onclick="runGenerator()" ${state.aiLoading?'disabled':''}>สร้าง ${state.aiLoading?'...':''}</button>
+    </div>
+    ${state.aiLoading?`<div class="ai-thinking" style="margin-top:8px"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span style="margin-left:8px">กำลังสร้างแผน...</span></div>`:''}
+    ${state.aiMsg?`<div class="ai-bubble" style="margin-top:8px">${state.aiMsg}</div>`:''}
+  </div>
+
+  <div class="card">
+    <div class="card-title">💬 AI Chatbot โต้ตอบได้</div>
+    <div class="chat-wrap" id="chatWrap">
+      ${state.chatMessages.map(m=>`<div class="chat-msg chat-${m.role}">${m.text.replace(/\n/g,'<br>')}</div>`).join('')}
+      ${state.aiLoading&&state.chatInput===''?`<div class="ai-thinking"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`:''}
+    </div>
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chatInput" placeholder="ถามอะไรก็ได้เป็นภาษาไทย..." value="${state.chatInput}" oninput="state.chatInput=this.value" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-primary" onclick="sendChat()">ส่ง</button>
+    </div>
+  </div>`;
+}
+
+function renderSocial(){
+  const myXp=state.xp;const myStreak=getStreak(state.habits[0]?.id||0);
+  const all=[{name:'ฉัน',avatar:'⭐',xp:myXp,habits:state.habits.length,streak:myStreak,color:'var(--accent)',isMe:true},...state.friends];
+  const ranked=all.sort((a,b)=>b.xp-a.xp);
+  return`
+  <div class="card">
+    <div class="card-title">🏆 Leaderboard</div>
+    ${ranked.map((f,i)=>`
+      <div class="friend-card" style="${f.isMe?'border-color:var(--accent);background:var(--accent3)':''}">
+        <span style="font-size:13px;font-weight:800;color:var(--text3);width:16px">${i+1}</span>
+        <div class="avatar" style="background:${f.color||'#6366f1'}">${f.avatar||f.name[0]}</div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:600">${f.name}${f.isMe?' (ฉัน)':''}</div>
+          <div style="font-size:10px;color:var(--text3)">${f.habits} นิสัย · 🔥${f.streak}d streak</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;font-weight:800;color:var(--accent)">${f.xp} XP</div>
+          ${i===0?'<div style="font-size:10px">👑 อันดับ 1</div>':''}
+        </div>
+      </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">📊 เปรียบเทียบกับเพื่อน</div>
+    <div style="font-size:12px;color:var(--text2)">เชิญเพื่อนเข้าร่วมและแข่งขันกัน (ฟีเจอร์นี้ต้องการ Supabase Auth)</div>
+    <button class="btn btn-primary" style="margin-top:10px" onclick="showToast('คัดลอกลิงก์เชิญแล้ว! 🔗')">🔗 เชิญเพื่อน</button>
+  </div>`;
+}
+
+function renderChallenges(){
+  return`
+  <div class="card">
+    <div class="card-title">🏆 Weekly Challenge</div>
+    ${state.challenges.map(c=>{const pct=Math.round(c.progress/c.goal*100);return`
+      <div class="challenge-card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span style="font-size:22px">${c.icon}</span>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700">${c.title}</div>
+            <div style="font-size:11px;color:var(--text2)">${c.desc}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="badge badge-accent">+${c.reward} XP</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:var(--accent);border-radius:3px;transition:width .4s"></div>
+          </div>
+          <span style="font-size:11px;font-weight:700;color:var(--accent)">${c.progress}/${c.goal}</span>
+        </div>
+      </div>`;}).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">📅 Monthly Challenge</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">ทำนิสัยให้ครบ 80% ทุกวันตลอดเดือน</div>
+    ${(()=>{
+      const days=getDaysInMonth(state.year,state.month);const today=state.today.getDate();
+      let perfect=0;for(let d=1;d<=Math.min(days,today);d++)if(getDayProgress(d)>=80)perfect++;
+      const pct=Math.round(perfect/today*100);
+      return`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <div style="font-size:28px;font-weight:800;color:var(--accent)">${pct}%</div>
+        <div><div style="font-size:12px;font-weight:600">${perfect} วัน ≥ 80%</div><div style="font-size:11px;color:var(--text3)">จาก ${today} วัน</div></div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${pct>=80?'var(--green)':'var(--accent)'}"></div></div>`;
+    })()}
+  </div>`;
+}
+
+function renderSettings(){
+  return`
+  <div class="card">
+    <div class="card-title">⚙️ การตั้งค่า</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div>
+        <div class="form-label">🎨 สีธีม</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${THEMES.map(t=>`<div onclick="setColor('${t.id}')" style="width:32px;height:32px;border-radius:50%;background:${t.color};cursor:pointer;border:3px solid ${state.colorTheme===t.id?'var(--text)':'transparent'};transition:all .15s" title="${t.id}"></div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="form-label">🌙 Dark Mode</div>
+        <div class="toggle-wrap" style="width:fit-content" onclick="toggleTheme()">
+          <span>${state.theme==='dark'?'☀️ Light Mode':'🌙 Dark Mode'}</span>
+        </div>
+      </div>
+      <div>
+        <div class="form-label">🔤 ขนาดตัวอักษร</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn btn-ghost btn-sm" onclick="changeFs(-1)">A- ลด</button>
+          <span style="font-size:13px;font-weight:600">${FS_SIZES[state.fsIdx]}px</span>
+          <button class="btn btn-ghost btn-sm" onclick="changeFs(1)">A+ เพิ่ม</button>
+        </div>
+      </div>
+      <div>
+        <div class="form-label">⏰ ตั้งเวลาแจ้งเตือน</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="time" class="form-input" style="width:130px" value="${state.reminderTime}" oninput="state.reminderTime=this.value">
+          <button class="btn btn-primary btn-sm" onclick="scheduleReminder()">ตั้งเวลา</button>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:5px">ต้องอนุญาต Notification จากเบราว์เซอร์</div>
+      </div>
+      <div>
+        <div class="form-label">📥 Export ข้อมูล</div>
+        <button class="btn btn-ghost" onclick="exportCSV()">📊 Export CSV เดือนนี้</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderModal(){
+  return`<div class="modal-overlay" onclick="closeModal()"><div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">✨ เพิ่มนิสัยใหม่</div>
+    <div class="form-row"><label class="form-label">ชื่อนิสัย</label><input type="text" class="form-input" placeholder="เช่น วิ่งตอนเช้า" value="${state.newHabit.name}" oninput="state.newHabit.name=this.value" maxlength="28" autofocus></div>
+    <div class="form-row"><label class="form-label">ไอคอน</label><div class="emoji-grid">${EMOJIS.map(e=>`<div class="emoji-opt${state.selEmoji===e?' sel':''}" onclick="selEmoji('${e}')">${e}</div>`).join('')}</div></div>
+    <div class="form-row"><label class="form-label">เป้าหมายต่อเดือน (วัน)</label><input type="number" class="form-input" min="1" max="31" value="${state.newHabit.target}" oninput="state.newHabit.target=Math.min(31,Math.max(1,+this.value||1))"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-primary" style="flex:1" onclick="addHabit()">✅ เพิ่มนิสัย</button>
+    </div>
+  </div></div>`;
+}
+
+// ===== ACTIONS =====
+window.setView=v=>{state.view=v;render();}
+window.setSubTab=v=>{state.subTab=v;render();}
+window.prevMonth=()=>{state.month--;if(state.month<0){state.month=11;state.year--;}render();}
+window.nextMonth=()=>{state.month++;if(state.month>11){state.month=0;state.year++;}render();}
+window.openModal=()=>{state.showModal='add';state.newHabit={name:'',icon:'💪',target:30};state.selEmoji='💪';render();}
+window.closeModal=()=>{state.showModal=null;render();}
+window.selEmoji=e=>{state.selEmoji=e;state.newHabit.icon=e;render();}
+window.addHabit=()=>{
+  if(!state.newHabit.name.trim())return;
+  state.habits.push({id:state.nextId++,name:state.newHabit.name.trim(),icon:state.selEmoji,color:COLORS[state.nextId%COLORS.length],target:state.newHabit.target||30});
+  state.showModal=null;showToast('เพิ่มนิสัยใหม่แล้ว! 🎉');render();
+}
+window.deleteHabit=id=>{if(confirm('ลบนิสัยนี้?')){state.habits=state.habits.filter(h=>h.id!==id);render();}}
+window.toggleLog=toggleLog;
+window.updateMood=(k,v)=>{state.moodToday[k]=+v;const el=document.getElementById(k==='mood'?'moodV':'motivV');if(el)el.textContent=v;}
+window.saveMood=()=>{
+  state.moodLogs[`${state.year}_${state.month}_${state.today.getDate()}`]=JSON.parse(JSON.stringify(state.moodToday));
+  showToast('บันทึก Mood แล้ว! 😊');drawAll();
+}
+window.toggleTheme=()=>{
+  state.theme=state.theme==='light'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',state.theme);
+  localStorage.setItem('hf-theme',state.theme);render();
+}
+window.setColor=c=>{
+  state.colorTheme=c;
+  document.documentElement.setAttribute('data-color',c);
+  localStorage.setItem('hf-color',c);render();
+}
+window.changeFs=d=>{
+  state.fsIdx=Math.max(0,Math.min(FS_SIZES.length-1,state.fsIdx+d));
+  document.documentElement.style.setProperty('--fs',FS_SIZES[state.fsIdx]+'px');
+  localStorage.setItem('hf-fs',state.fsIdx);render();
+}
+window.exportCSV=exportCSV;
+window.scheduleReminder=scheduleReminder;
+window.runCoach=runCoach;
+window.runGenerator=runGenerator;
+window.sendChat=sendChat;
+window.showToast=showToast;
+
+render();
+</script>
+</body>
+</html>
